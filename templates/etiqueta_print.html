@@ -1,0 +1,13 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Etiquetas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#e8e6df;color:#000}
+.bar{padding:12px 18px;background:#14110a;color:#f6dd8a;display:flex;gap:12px;align-items:center}.bar button{background:linear-gradient(135deg,#f6dd8a,#d4af37);border:0;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer}
+.sheet{display:grid;gap:0;padding:14px;justify-content:center;{% if a4 %}grid-template-columns:repeat(3,70mm);{% else %}grid-template-columns:repeat(auto-fill,{{ m.larg }}mm);gap:4mm;{% endif %}}
+.et{width:{{ m.larg }}mm;height:{{ m.alt }}mm;padding:{{ cfg.eti_margem }}mm;background:#fff;border:.2mm dashed #bbb;display:flex;align-items:center;gap:1.5mm;overflow:hidden;font-size:{{ cfg.eti_fonte }}pt;line-height:1.15;page-break-inside:avoid}
+.et img{height:100%;max-width:30%;object-fit:contain}.et b{display:block;font-size:1.35em;letter-spacing:.3px}.et span{display:block;font-size:.78em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.et div{min-width:0;flex:1}
+@page{margin:0;{% if a4 %}size:A4{% else %}size:{{ m.larg }}mm {{ m.alt }}mm{% endif %}}
+@media print{body{background:#fff}.bar{display:none}.sheet{padding:0;gap:0!important}.et{border:0;{% if not a4 %}page-break-after:always{% endif %}}}
+</style></head><body>
+<div class="bar"><b>{{ rows|length }} etiqueta(s) · {{ m.nome }}</b><button onclick="print()">Imprimir</button></div>
+<div class="sheet">{% for p in rows %}<div class="et">{% if cfg.eti_logo and cfg.logo %}<img src="{{ cfg.logo }}" alt="">{% endif %}<div><b>{{ p.codigo }}</b>{% if cfg.eti_nome %}<span>{{ p.sala }}{% if p.localizacao %} · {{ p.localizacao }}{% endif %}</span>{% endif %}{% if cfg.eti_pp and p.pp_nome %}<span>{{ p.pp_nome }}{% if p.porta_pp %} · porta {{ p.porta_pp }}{% endif %}</span>{% endif %}{% if cfg.eti_sw and p.sw_nome %}<span>{{ p.sw_nome }}{% if p.porta_sw %} · porta {{ p.porta_sw }}{% endif %}</span>{% endif %}</div></div>{% endfor %}</div>
+</body></html>

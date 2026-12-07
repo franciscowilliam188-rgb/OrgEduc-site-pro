@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "_m.html" import ic, vazio, abas_redes with context %}
+{% block t %}Redes · Topologia{% endblock %}
+{% block c %}
+<div class="ph"><div><div class="eyebrow">Redes</div><h1>Topologia</h1><p>Diagrama gerado do banco de dados: switch → patch panel → ponto. As cores mostram o último teste.</p></div>
+ <form class="row"><select name="sala" onchange="this.form.submit()"><option value="">Todas as salas</option>{% for s in salas_l %}<option value="{{ s.id }}" {{ 'selected' if a.sala==s.id|string }}>{{ s.nome }}</option>{% endfor %}</select><button class="btn" type="button" onclick="print()">{{ ic('print') }}Imprimir</button></form></div>
+{{ abas_redes('topologia') }}
+{% if pts %}<div class="card"><div class="row" style="margin-bottom:.8rem"><span class="chip ok"><i class="d"></i>PASS</span><span class="chip bad"><i class="d"></i>FAIL</span><span class="chip"><i class="d"></i>Sem teste</span><span class="chip" style="color:var(--cy)">Switch</span><span class="chip" style="color:var(--vi)">Patch panel</span></div>
+<div class="tw"><svg class="topo" viewBox="0 0 880 {{ alt }}" width="100%" style="min-width:760px">
+<text class="h" x="{{ X.sw }}" y="26">Switches</text><text class="h" x="{{ X.pp }}" y="26">Patch panels</text><text class="h" x="{{ X.pt }}" y="26">Pontos de rede</text>
+{% for e in edges %}<path class="ln {{ e.cor or '' }}" d="{{ e.d }}"/>{% if e.n %}<text x="{{ e.mx }}" y="{{ e.my - 4 }}" text-anchor="middle" style="font-size:11px;fill:var(--mut)">{{ e.n }} ponto(s)</text>{% endif %}{% endfor %}
+{% for e in sws %}{% set p = pos[('sw', e.id)] %}<g><rect class="nd n-sw" x="{{ p[0] }}" y="{{ p[1] }}" width="{{ W }}" height="{{ H }}" rx="10"/><text x="{{ p[0]+12 }}" y="{{ p[1]+20 }}" style="font-weight:700">{{ e.nome }}</text><text x="{{ p[0]+12 }}" y="{{ p[1]+36 }}" style="font-size:10px;fill:var(--mut)">Switch</text></g>{% endfor %}
+{% for e in pps %}{% set p = pos[('pp', e.id)] %}<g><rect class="nd n-pp" x="{{ p[0] }}" y="{{ p[1] }}" width="{{ W }}" height="{{ H }}" rx="10"/><text x="{{ p[0]+12 }}" y="{{ p[1]+20 }}" style="font-weight:700">{{ e.nome }}</text><text x="{{ p[0]+12 }}" y="{{ p[1]+36 }}" style="font-size:10px;fill:var(--mut)">Patch panel</text></g>{% endfor %}
+{% for t in pts %}{% set p = pos[('pt', t.id)] %}<a href="{{ url_for('ponto', i=t.id) }}"><rect class="nd {{ t.ultimo or '' }}" x="{{ p[0] }}" y="{{ p[1] }}" width="{{ W }}" height="{{ H }}" rx="10"/><text x="{{ p[0]+12 }}" y="{{ p[1]+20 }}" style="font-weight:700">{{ t.codigo }}</text><text x="{{ p[0]+12 }}" y="{{ p[1]+36 }}" style="font-size:10px;fill:var(--mut)">{{ (t.maquina or t.sala)[:22] }}{% if t.ultimo %} · {{ t.ultimo }}{% endif %}</text></a>{% endfor %}
+</svg></div></div>
+{% else %}<div class="card">{% call vazio('topo', 'Sem dados para desenhar', 'Cadastre pontos ligados a switches e patch panels para ver o diagrama.') %}{% endcall %}</div>{% endif %}
+{% endblock %}

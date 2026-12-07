@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_m.html" import ic, res, st, del with context %}
+{% block t %}{{ p.codigo }}{% endblock %}
+{% block c %}
+<div class="ph"><div><a class="sm" href="{{ url_for('pontos') }}">← Pontos</a><h1>{{ p.codigo }}</h1><p>{{ p.sala }}{% if p.localizacao %} · {{ p.localizacao }}{% endif %}</p></div>
+ <div class="row">{{ res(p.ultimo) }}{{ st(p.status, cfg.status_ponto) }}{% if admin %}<a class="btn gold" href="{{ url_for('testes', novo=p.id) }}">{{ ic('beaker') }}Registrar teste</a><button class="btn" data-open="m-ponto" data-titulo="Editar ponto" data-row='{{ p|tojson }}'>{{ ic('edit') }}Editar</button>{{ del(url_for('ponto_excluir', i=p.id), 'Excluir este ponto e os testes dele?') }}{% endif %}</div></div>
+<div class="card sec"><h2 style="margin-bottom:.9rem">Caminho do sinal</h2><div class="chain">
+ <div class="n"><span>Máquina</span><b>{{ p.maquina or '—' }}</b></div><div class="ar">→</div>
+ <div class="n"><span>Ponto</span><b>{{ p.codigo }}</b>{{ p.tipo_nome or '' }}</div><div class="ar">→</div>
+ <div class="n"><span>Patch panel</span><b>{{ p.pp_nome or '—' }}</b>{% if p.porta_pp %}porta {{ p.porta_pp }}{% endif %}</div><div class="ar">→</div>
+ <div class="n"><span>Switch</span><b>{{ p.sw_nome or '—' }}</b>{% if p.porta_sw %}porta {{ p.porta_sw }}{% endif %}</div></div></div>
+<div class="kpis"><div class="card kpi"><span>Categoria do cabo</span><b style="font-size:1.4rem">{{ p.cat or '—' }}</b></div><div class="card kpi k-cy"><span>Comprimento</span><b style="font-size:1.4rem">{{ p.comprimento_m|num }}{% if p.comprimento_m is not none %} m{% endif %}</b></div><div class="card kpi k-vi"><span>Testes</span><b style="font-size:1.4rem">{{ ts|length }}</b></div><div class="card kpi k-or"><span>Último teste</span><b style="font-size:1.1rem">{{ p.ultimo_em|dt }}</b></div></div>
+{% if p.observacao %}<div class="card sec"><b>Observação</b><p class="mut" style="margin:.3rem 0 0">{{ p.observacao }}</p></div>{% endif %}
+<div class="card"><h2 style="margin-bottom:.8rem">Histórico de testes</h2>
+{% for t in ts %}<details class="det" {{ 'open' if loop.first }} style="padding:.6rem 0;border-top:1px solid var(--ln)"><summary>{{ t.criado_em|dt }} · {{ res(t.resultado) }} <span class="mut sm">{{ t.tecnico or '' }} {{ '· ' ~ t.norma if t.norma }}</span></summary>
+ <table class="t" style="margin-top:.5rem"><tr><th>Parâmetro</th><th>Medido</th><th>Limite</th><th>Resultado</th></tr>{% for m in meds.get(t.id, []) %}<tr><td>{{ m.parametro }}</td><td>{% if m.parametro=='Mapa de fios' %}{{ 'OK' if m.valor else 'Falha' }}{% else %}{{ m.valor|num }} {{ m.unidade }}{% endif %}</td><td>{% if m.parametro=='Mapa de fios' %}—{% else %}{{ '≤' if m.tipo=='max' else '≥' }} {{ m.limite|num }} {{ m.unidade }}{% endif %}</td><td>{{ res(m.resultado) }}</td></tr>{% endfor %}</table>
+ {% if t.observacao %}<p class="mut sm">{{ t.observacao }}</p>{% endif %}</details>
+{% else %}<p class="mut">Este ponto ainda não foi testado.</p>{% endfor %}</div>
+{% if admin %}{% include "_ponto_modal.html" %}{% endif %}
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_m.html" import ic, res, st, vazio with context %}
+{% block t %}Busca{% endblock %}
+{% block c %}
+<div class="ph"><div><div class="eyebrow">Busca global</div><h1>{{ 'Resultados para “' ~ t ~ '”' if t else 'Busca' }}</h1><p>{{ total }} resultado(s) em salas, pontos e equipamentos.</p></div></div>
+{% if not total %}<div class="card">{% call vazio('search', 'Nada encontrado', 'Tente outro termo: código do ponto, nome da sala, número de série ou IP.') %}{% endcall %}</div>{% endif %}
+{% if r.salas %}<div class="card sec"><h2>Salas</h2><table class="t">{% for s in r.salas %}<tr><td><a href="{{ url_for('sala', i=s.id) }}"><b>{{ s.nome }}</b></a></td><td>{{ s.andar or '' }}</td><td class="mut">{{ s.responsavel or '' }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% if r.pontos %}<div class="card sec"><h2>Pontos</h2><table class="t">{% for p in r.pontos %}<tr><td><a href="{{ url_for('ponto', i=p.id) }}"><b>{{ p.codigo }}</b></a></td><td>{{ p.sala }}</td><td>{{ p.localizacao or '' }}</td><td>{{ res(p.ultimo) }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% if r.equips %}<div class="card sec"><h2>Equipamentos</h2><table class="t">{% for e in r.equips %}<tr><td><a href="{{ url_for('equipamentos', q=e.nome) }}"><b>{{ e.nome }}</b></a></td><td>{{ e.tipo }}</td><td>{{ e.sala }}</td><td>{{ st(e.status, cfg.status_equip) }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% endblock %}

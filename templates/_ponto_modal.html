@@ -1,0 +1,17 @@
+{% from "_m.html" import modal with context %}
+{% call modal('m-ponto', 'Novo ponto', url_for('ponto_salvar'), true) %}
+<div class="fg">
+ <div><label class="f">Código *</label><input name="codigo" required></div>
+ <div><label class="f">Sala *</label><select name="sala_id" required><option value="">Selecione…</option>{% for s in salas_l %}<option value="{{ s.id }}">{{ s.nome }}</option>{% endfor %}</select></div>
+ <div class="w2"><label class="f">Localização na sala</label><input name="localizacao" placeholder="Ex.: parede norte, bancada 3"></div>
+ <div><label class="f">Tipo de ponto</label><select name="categoria_ponto_id"><option value="">—</option>{% for t in tipos_p %}<option value="{{ t.id }}">{{ t.nome }}</option>{% endfor %}</select></div>
+ <div><label class="f">Patch panel</label><select name="patch_panel_id"><option value="">—</option>{% for e in pps %}<option value="{{ e.id }}">{{ e.nome }}</option>{% endfor %}</select></div>
+ <div><label class="f">Porta do patch panel</label><input type="number" min="1" name="porta_pp"></div>
+ <div><label class="f">Switch</label><select name="switch_id"><option value="">—</option>{% for e in sws %}<option value="{{ e.id }}">{{ e.nome }}</option>{% endfor %}</select></div>
+ <div><label class="f">Porta do switch</label><input type="number" min="1" name="porta_sw"></div>
+ <div><label class="f">Categoria do cabo</label><select name="categoria_id"><option value="">—</option>{% for c in cabos %}<option value="{{ c.id }}">{{ c.nome }}</option>{% endfor %}</select></div>
+ <div><label class="f">Comprimento (m)</label><input name="comprimento_m" inputmode="decimal"></div>
+ <div><label class="f">Máquina ligada</label><select name="maquina_id"><option value="">—</option>{% for e in maqs %}<option value="{{ e.id }}">{{ e.nome }} ({{ e.tipo }})</option>{% endfor %}</select></div>
+ <div><label class="f">Status</label><select name="status">{% for s in cfg.status_ponto %}<option>{{ s.nome }}</option>{% endfor %}</select></div>
+ <div class="wf"><label class="f">Observação</label><textarea name="observacao" rows="2"></textarea></div>
+</div>{% endcall %}

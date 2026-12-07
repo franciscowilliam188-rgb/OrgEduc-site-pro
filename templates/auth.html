@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% from "_m.html" import ic with context %}
+{% block t %}{{ 'Entrar' if modo=='entrar' else 'Criar conta' }}{% endblock %}
+{% block c %}
+<div class="auth">
+ <div class="hero"><div class="shine"></div>
+  <div class="row"><span class="logo" style="width:46px;height:46px">{{ ic('net') }}</span><div><b style="font-size:1.2rem">OrgEduc</b><div class="eyebrow">Gestão de Redes</div></div></div>
+  <h1>Cabeamento <span class="gold-t">organizado</span>,<br>do ponto ao switch.</h1>
+  <p class="mut" style="max-width:480px;font-size:1.05rem">Inventário de salas, pontos de rede, patch panels e equipamentos, com testes de certificação PASS/FAIL, etiquetas e topologia gerados do banco de dados.</p>
+  <ul style="list-style:none;padding:0;margin:0"><li><b>Inventário completo</b> — ponto → patch panel → switch → máquina</li><li><b>Certificação automática</b> — medições contra os limites da norma</li><li><b>Etiquetas e topologia</b> — prontas para imprimir e apresentar</li></ul>
+ </div>
+ <div class="box"><form method="post">{{ tok }}
+  <div class="row"><div><h2 style="font-size:1.6rem" class="gold-t">{{ 'Bem-vindo de volta' if modo=='entrar' else 'Criar conta' }}</h2><p class="mut" style="margin:.2rem 0 0">{{ 'Entre com seu e-mail e senha.' if modo=='entrar' else 'Preencha os dados para acessar o sistema.' }}</p></div><button type="button" class="ib right" data-tema title="Tema"><span class="ic-sun">{{ ic("sun") }}</span><span class="ic-moon">{{ ic("moon") }}</span></button></div>
+  {% if erro %}<div class="flash erro" style="margin:0">{{ erro }}</div>{% endif %}
+  {% if modo=='criar' %}<div><label class="f">Nome</label><input name="nome" required value="{{ request.form.nome }}" autocomplete="name"></div>{% endif %}
+  <div><label class="f">E-mail</label><input type="email" name="email" required value="{{ request.form.email }}" autocomplete="email"></div>
+  <div><label class="f">Senha</label><input type="password" name="senha" required minlength="{{ 8 if modo=='criar' else 1 }}" autocomplete="{{ 'current-password' if modo=='entrar' else 'new-password' }}"></div>
+  {% if modo=='criar' %}<div><label class="f">Repita a senha</label><input type="password" name="senha2" required minlength="8" autocomplete="new-password"></div>{% endif %}
+  {% if primeiro %}<div class="flash ok" style="margin:0">Primeiro acesso: a conta criada agora será a <b>administradora</b>.</div>{% endif %}
+  <button class="btn gold" style="justify-content:center;padding:.75rem">{{ 'Entrar' if modo=='entrar' else 'Criar conta' }}</button>
+  <p class="mut sm" style="text-align:center;margin:0">{% if modo=='entrar' %}Ainda não tem conta? <a href="{{ url_for('criar_conta') }}">Criar conta</a>{% else %}Já tem conta? <a href="{{ url_for('entrar') }}">Entrar</a>{% endif %}</p>
+ </form></div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% from "_m.html" import ic, st, del, vazio, modal with context %}
+{% block t %}Equipamentos{% endblock %}
+{% block c %}
+{% set dt = {'switch':'Switch','pp':'Patch panel','rack':'Rack'}.get(aba) %}{% set nsug = {"tipo": dt, "nome": sug.get(dt)} if dt else {} %}
+<div class="ph"><div><div class="eyebrow">Inventário</div><h1>Equipamentos</h1><p>Switches, patch panels, racks, máquinas e outros itens, por sala.</p></div>
+ <div class="row"><a class="btn" href="{{ url_for('exportar_csv', nome='equipamentos') }}">{{ ic('down') }}CSV</a>{% if admin %}<button class="btn gold" data-open="m-eq" data-titulo="Novo equipamento" data-sug='{{ nsug|tojson }}'>{{ ic('plus') }}Novo equipamento</button>{% endif %}</div></div>
+<div class="tabs">{% for k, nome in grupos %}<a href="{{ url_for('equipamentos', aba=k) }}" class="{{ 'on' if aba==k }}">{{ nome }}<i>{{ cont[k] }}</i></a>{% endfor %}</div>
+<div class="kpis"><div class="card kpi"><span>Total</span><b>{{ kp.total }}</b></div><div class="card kpi k-ok"><span>Em operação</span><b>{{ kp.operacao }}</b></div><div class="card kpi k-warn"><span>Em manutenção</span><b>{{ kp.manut }}</b></div><div class="card kpi k-bad"><span>Com falha</span><b>{{ kp.falha }}</b></div></div>
+<form class="card bar" style="padding:.9rem"><input type="hidden" name="aba" value="{{ aba }}"><div class="grow"><input name="q" value="{{ a.q }}" placeholder="Buscar nome, série, IP, modelo…"></div>
+ <select name="sala"><option value="">Todas as salas</option>{% for s in salas_l %}<option value="{{ s.id }}" {{ 'selected' if a.sala==s.id|string }}>{{ s.nome }}</option>{% endfor %}</select>
+ <select name="rack"><option value="">Todos os racks</option>{% for r in racks %}<option value="{{ r.id }}" {{ 'selected' if a.rack==r.id|string }}>{{ r.nome }}</option>{% endfor %}</select>
+ <select name="tipo"><option value="">Todo tipo</option>{% for t in tipos %}<option {{ 'selected' if a.tipo==t }}>{{ t }}</option>{% endfor %}</select>
+ <select name="status"><option value="">Todo status</option>{% for s in cfg.status_equip %}<option {{ 'selected' if a.status==s.nome }}>{{ s.nome }}</option>{% endfor %}</select>
+ <select name="fab"><option value="">Todo fabricante</option>{% for f in fabs %}<option {{ 'selected' if a.fab==f }}>{{ f }}</option>{% endfor %}</select>
+ <select name="v"><option value="lista">Lista</option><option value="cards" {{ 'selected' if vista=='cards' }}>Cartões</option></select><button class="btn gold">Filtrar</button><a class="btn" href="{{ url_for('equipamentos', aba=aba) }}">Limpar</a></form>
+{% if rows and vista=='cards' %}<div class="grid">{% for e in rows %}<div class="card sala"><div class="row"><span class="ico">{{ ic('pc' if e.grupo=='maq' else 'server') }}</span><div class="sp"><h3>{{ e.nome }}</h3><span class="sm mut">{{ e.tipo }} · {{ e.sala }}</span></div>{% if admin %}<button class="btn sm ic" data-open="m-eq" data-titulo="Editar equipamento" data-row='{{ e|tojson }}'>{{ ic('edit') }}</button>{% endif %}</div>
+ <div class="meta"><span>{{ e.fabricante or '' }} {{ e.modelo or '' }}</span>{% if e.ip %}<span class="mono">{{ e.ip }}</span>{% endif %}{% if e.qtd_portas %}<span>{{ e.usados }}/{{ e.qtd_portas }} portas</span>{% endif %}</div>{{ st(e.status, cfg.status_equip) }}</div>{% endfor %}</div>
+{% elif rows %}<div class="card" style="padding:0"><div class="tw"><table class="t"><tr><th>Nome</th><th>Tipo</th><th>Sala</th><th>Rack</th><th>Fabricante / modelo</th><th>IP</th><th>Portas</th><th>Status</th><th>Garantia</th><th></th></tr>
+{% for e in rows %}<tr><td><b>{{ e.nome }}</b>{% if e.numero_serie %}<br><span class="mut sm mono">{{ e.numero_serie }}</span>{% endif %}</td><td>{{ e.tipo }}</td><td>{{ e.sala }}</td><td>{{ e.rack or '—' }}</td><td>{{ e.fabricante or '—' }} {{ e.modelo or '' }}</td><td class="mono">{{ e.ip or '—' }}</td><td>{% if e.qtd_portas %}{{ e.usados }}/{{ e.qtd_portas }}{% else %}—{% endif %}</td><td>{{ st(e.status, cfg.status_equip) }}</td><td>{{ e.garantia_ate|dia if e.garantia_ate else '—' }}</td>
+<td><div class="row" style="flex-wrap:nowrap">{% if admin %}<button class="btn sm ic" data-open="m-eq" data-titulo="Editar equipamento" data-row='{{ e|tojson }}'>{{ ic('edit') }}</button>{{ del(url_for('equip_excluir', i=e.id), 'Excluir ' ~ e.nome ~ '?') }}{% endif %}</div></td></tr>{% endfor %}</table></div></div>
+{% else %}<div class="card">{% call vazio('server', 'Nenhum equipamento encontrado', 'Cadastre switches, patch panels, racks e máquinas.') %}{% if admin %}<button class="btn gold" data-open="m-eq" data-titulo="Novo equipamento" data-sug='{{ nsug|tojson }}'>{{ ic('plus') }}Novo equipamento</button>{% endif %}{% endcall %}</div>{% endif %}
+{% if admin %}{% call modal('m-eq', 'Novo equipamento', url_for('equip_salvar'), true) %}<div class="fg">
+ <div><label class="f">Tipo *</label><select name="tipo" id="e-tipo" required>{% for t in tipos %}<option>{{ t }}</option>{% endfor %}</select></div>
+ <div class="w2"><label class="f">Nome *</label><input name="nome" id="e-nome" required></div>
+ <div><label class="f">Sala *</label><select name="sala_id" required><option value="">Selecione…</option>{% for s in salas_l %}<option value="{{ s.id }}">{{ s.nome }}</option>{% endfor %}</select></div>
+ <div><label class="f">Rack</label><select name="rack_id"><option value="">—</option>{% for r in racks %}<option value="{{ r.id }}">{{ r.nome }}</option>{% endfor %}</select></div>
+ <div><label class="f">Status</label><select name="status">{% for s in cfg.status_equip %}<option>{{ s.nome }}</option>{% endfor %}</select></div>
+ <div><label class="f">Fabricante</label><input name="fabricante" list="fabs"><datalist id="fabs">{% for f in fabs %}<option value="{{ f }}">{% endfor %}</datalist></div>
+ <div><label class="f">Modelo</label><input name="modelo"></div><div><label class="f">Nº de série</label><input name="numero_serie"></div>
+ <div><label class="f">Endereço IP</label><input name="ip" placeholder="192.168.0.10"></div><div><label class="f">Quantidade de portas</label><input type="number" min="0" name="qtd_portas" id="e-portas"></div>
+ <div><label class="f">Patrimônio</label><input name="patrimonio"></div><div><label class="f">Garantia até</label><input type="date" name="garantia_ate"></div>
+ {% for c in cfg.campos_extras %}<div><label class="f">{{ c }}</label><input name="x_{{ loop.index0 }}" data-extra="{{ c }}"></div>{% endfor %}
+ <div class="wf"><label class="f">Observação</label><textarea name="observacao" rows="2"></textarea></div></div>{% endcall %}{% endif %}
+{% endblock %}
+{% block js %}<script>(function(){const t=document.getElementById('e-tipo'),n=document.getElementById('e-nome'),p=document.getElementById('e-portas');if(!t)return;const S={{ sug|tojson }},P={'Switch':{{ cfg.sw_portas }},'Patch panel':{{ cfg.pp_portas }}};
+t.addEventListener('change',()=>{const novo=!document.querySelector('#m-eq input[name=id]').value;if(!novo)return;if(S[t.value]&&(!n.value||Object.values(S).includes(n.value)))n.value=S[t.value];else if(!S[t.value]&&Object.values(S).includes(n.value))n.value='';if(P[t.value]&&!p.value)p.value=P[t.value]})})()</script>{% endblock %}

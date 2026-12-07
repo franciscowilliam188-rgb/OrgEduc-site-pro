@@ -1,0 +1,38 @@
+{% from "_m.html" import ic with context %}
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block t %}OrgEduc{% endblock %} · OrgEduc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem('tema')||'escuro';if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'claro':'escuro';var r=document.documentElement;r.dataset.theme=t==='claro'?'light':'dark';r.dataset.acc=localStorage.getItem('acento')||'ouro';r.dataset.fs=localStorage.getItem('fonte')||'m';r.dataset.dens=localStorage.getItem('dens')||'normal'}catch(e){}})()</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+{% if eu %}
+{% set ep = request.endpoint %}{% set ns = notifs() %}
+<div class="shell">
+<aside class="sidenav">
+ <a class="brand" href="{{ url_for('inicio') }}"><span class="logo">{% if cfg.logo %}<img src="{{ cfg.logo }}" alt="">{% else %}{{ ic('net') }}{% endif %}</span><span>{{ cfg.instituicao or 'OrgEduc' }}<small>Gestão de Redes</small></span></a>
+ {% macro item(href, nome, icone, eps) %}<a href="{{ href }}" class="{{ 'on' if ep in eps }}">{{ ic(icone) }}<span>{{ nome }}</span></a>{% endmacro %}
+ <div class="grp">Visão geral</div>{{ item(url_for('painel'), 'Início', 'home', ('painel',)) }}{{ item(url_for('relatorios'), 'Relatórios', 'chart', ('relatorios',)) }}
+ <div class="grp">Infraestrutura</div>{{ item(url_for('salas'), 'Salas', 'grid', ('salas','sala')) }}{{ item(url_for('equipamentos'), 'Equipamentos', 'server', ('equipamentos',)) }}
+ <div class="grp">Cabeamento</div>{{ item(url_for('pontos'), 'Pontos de rede', 'net', ('pontos','ponto')) }}{{ item(url_for('testes'), 'Certificação', 'shield', ('testes',)) }}{{ item(url_for('etiquetas'), 'Etiquetas', 'tag', ('etiquetas',)) }}{{ item(url_for('topologia'), 'Topologia', 'topo', ('topologia',)) }}
+ <div class="grp">Sistema</div>{{ item(url_for('config'), 'Configurações', 'cog', ('config',)) }}
+ <div class="who"><span class="av" style="cursor:default">{{ eu.nome[:1]|upper }}</span><div><b>{{ eu.nome }}</b><small>{{ 'Administrador' if admin else 'Usuário comum' }}</small></div></div>
+</aside>
+<div class="mcol">
+<header class="top"><div class="topin">
+ <form class="sbox" action="{{ url_for('busca') }}"><span>{{ ic('search') }}</span><input id="busca" name="q" placeholder="Buscar em tudo  ( / )" autocomplete="off"></form>
+ <div class="tools">
+  <button class="ib" data-tema title="Alternar tema (t)"><span class="ic-sun">{{ ic("sun") }}</span><span class="ic-moon">{{ ic("moon") }}</span></button>
+  <div style="position:relative"><button class="ib" data-pop="p-not" title="Notificações">{{ ic('bell') }}{% if ns and not cfg.not_silenciar %}<span class="dot">{{ ns|length }}</span>{% endif %}</button>
+   <div class="pop" id="p-not"><div class="hd">Notificações</div><div class="scr">{% for n in ns %}<a class="it" href="{{ n.u }}"><b><span class="chip {{ n.nv }}">{{ n.t }}</span></b><span>{{ n.d }}</span></a>{% else %}<div class="empty" style="padding:1.6rem">Tudo certo por aqui.</div>{% endfor %}</div></div></div>
+  <div style="position:relative"><button class="av" data-pop="p-user">{{ eu.nome[:1]|upper }}</button>
+   <div class="pop" id="p-user" style="width:260px"><div class="hd">{{ eu.nome }}<br><span class="sm mut" style="font-weight:500">{{ eu.email }}</span><br><span class="chip gold" style="margin-top:.4rem">{{ 'Administrador' if admin else 'Usuário comum' }}</span></div>
+    <a class="it" href="{{ url_for('config', aba='conta') }}">Minha conta</a><a class="it" href="{{ url_for('config', aba='aparencia') }}">Aparência</a>
+    <form method="post" action="{{ url_for('sair') }}">{{ tok }}<button class="it" style="color:var(--bad)">Sair</button></form></div></div>
+ </div></div></header>
+{% endif %}
+<main class="{{ 'wrap' if eu }}">
+{% with m = get_flashed_messages(with_categories=true) %}{% for c, t in m %}<div class="flash {{ c }}">{{ t }}</div>{% endfor %}{% endwith %}
+{% block c %}{% endblock %}</main>{% if eu %}</div></div>{% endif %}
+<script src="{{ url_for('static', filename='app.js') }}"></script>{% block js %}{% endblock %}
+</body></html>

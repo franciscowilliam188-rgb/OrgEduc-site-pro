@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% from "_m.html" import ic, res, st, del, vazio, abas_redes with context %}
+{% block t %}Redes · Pontos{% endblock %}
+{% block c %}
+<div class="ph"><div><div class="eyebrow">Redes</div><h1>Pontos de rede</h1><p>Do ponto na parede até a porta do switch, com o resultado do último teste.</p></div>
+ <div class="row"><a class="btn" href="{{ url_for('exportar_csv', nome='pontos') }}">{{ ic('down') }}CSV</a>{% if admin %}<button class="btn gold" data-open="m-ponto" data-titulo="Novo ponto" data-sug='{{ {"codigo": sug._ponto}|tojson }}'>{{ ic('plus') }}Novo ponto</button>{% endif %}</div></div>
+{{ abas_redes('pontos') }}
+<div class="kpis"><div class="card kpi"><span>Total de pontos</span><b>{{ kp.total }}</b></div><div class="card kpi k-ok"><span>PASS</span><b>{{ kp.pass_ }}</b></div><div class="card kpi k-bad"><span>FAIL</span><b>{{ kp.fail }}</b></div><div class="card kpi k-warn"><span>Sem teste</span><b>{{ kp.sem }}</b></div><div class="card kpi k-vi"><span>Não conectados</span><b>{{ kp.nc }}</b></div></div>
+<form class="card bar" style="padding:.9rem">
+ <div class="grow"><input name="q" value="{{ a.q }}" placeholder="Buscar código, local, máquina…"></div>
+ <select name="sala"><option value="">Todas as salas</option>{% for s in salas_l %}<option value="{{ s.id }}" {{ 'selected' if a.sala==s.id|string }}>{{ s.nome }}</option>{% endfor %}</select>
+ <select name="rack"><option value="">Todos os racks</option>{% for r in racks %}<option value="{{ r.id }}" {{ 'selected' if a.rack==r.id|string }}>{{ r.nome }}</option>{% endfor %}</select>
+ <select name="pp"><option value="">Todos os patch panels</option>{% for r in pps %}<option value="{{ r.id }}" {{ 'selected' if a.pp==r.id|string }}>{{ r.nome }}</option>{% endfor %}</select>
+ <select name="cat"><option value="">Toda categoria</option>{% for r in cabos %}<option value="{{ r.id }}" {{ 'selected' if a.cat==r.id|string }}>{{ r.nome }}</option>{% endfor %}</select>
+ <select name="status"><option value="">Todo status</option>{% for s in cfg.status_ponto %}<option {{ 'selected' if a.status==s.nome }}>{{ s.nome }}</option>{% endfor %}</select>
+ <select name="res"><option value="">Todo resultado</option><option value="PASS" {{ 'selected' if a.res=='PASS' }}>PASS</option><option value="FAIL" {{ 'selected' if a.res=='FAIL' }}>FAIL</option><option value="SEM" {{ 'selected' if a.res=='SEM' }}>Sem teste</option></select>
+ <input type="date" name="de" value="{{ a.de }}" title="Teste a partir de"><input type="date" name="ate" value="{{ a.ate }}" title="Teste até">
+ <label class="chk"><input type="checkbox" name="nc" value="1" {{ 'checked' if a.nc }}>Não conectados</label>
+ <select name="v"><option value="lista">Lista</option><option value="cards" {{ 'selected' if vista=='cards' }}>Cartões</option></select>
+ <button class="btn gold">Filtrar</button><a class="btn" href="{{ url_for('pontos') }}">Limpar</a></form>
+<p class="mut sm">{{ rows|length }} de {{ kp.total }} pontos</p>
+{% if rows and vista=='cards' %}<div class="grid">{% for p in rows %}
+ <div class="card hov sala" onclick="if(!event.target.closest('button,form,a'))location.href='{{ url_for('ponto', i=p.id) }}'">
+  <div class="row"><span class="ico" style="color:{{ p.tipo_cor or 'var(--acc)' }}">{{ ic(ICO_PONTO.get(p.tipo_icone, 'plug')) }}</span><div class="sp"><h3>{{ p.codigo }}</h3><span class="sm mut">{{ p.sala }}{% if p.localizacao %} · {{ p.localizacao }}{% endif %}</span></div>{{ res(p.ultimo) }}</div>
+  <div class="meta"><span>PP: {{ p.pp_nome or '—' }}{% if p.porta_pp %}:{{ p.porta_pp }}{% endif %}</span><span>SW: {{ p.sw_nome or '—' }}{% if p.porta_sw %}:{{ p.porta_sw }}{% endif %}</span></div>
+  <div class="row">{% if p.cat %}<span class="chip" style="color:{{ p.cat_cor }}">{{ p.cat }}</span>{% endif %}{{ st(p.status, cfg.status_ponto) }}{% if p.maquina %}<span class="chip">{{ p.maquina }}</span>{% endif %}</div>
+ </div>{% endfor %}</div>
+{% elif rows %}<div class="card" style="padding:0"><div class="tw"><table class="t"><tr><th>Código</th><th>Sala</th><th>Local</th><th>Tipo</th><th>Patch panel</th><th>Switch</th><th>Cabo</th><th>Máquina</th><th>Status</th><th>Resultado</th><th></th></tr>
+ {% for p in rows %}<tr><td><a href="{{ url_for('ponto', i=p.id) }}"><b>{{ p.codigo }}</b></a></td><td>{{ p.sala }}</td><td>{{ p.localizacao or '—' }}</td><td>{{ p.tipo_nome or '—' }}</td>
+ <td>{{ p.pp_nome or '—' }}{% if p.porta_pp %}<span class="mut"> :{{ p.porta_pp }}</span>{% endif %}</td><td>{{ p.sw_nome or '—' }}{% if p.porta_sw %}<span class="mut"> :{{ p.porta_sw }}</span>{% endif %}</td>
+ <td>{% if p.cat %}<span style="color:{{ p.cat_cor }}">●</span> {{ p.cat }}{% else %}—{% endif %}</td><td>{{ p.maquina or '—' }}</td><td>{{ st(p.status, cfg.status_ponto) }}</td><td>{{ res(p.ultimo) }}</td>
+ <td><div class="row" style="flex-wrap:nowrap">{% if admin %}<a class="btn sm" href="{{ url_for('testes', novo=p.id) }}">Testar</a><button class="btn sm ic" data-open="m-ponto" data-titulo="Editar ponto" data-row='{{ p|tojson }}'>{{ ic('edit') }}</button>{{ del(url_for('ponto_excluir', i=p.id), 'Excluir o ponto ' ~ p.codigo ~ ' e os testes dele?') }}{% endif %}</div></td></tr>{% endfor %}</table></div></div>
+{% else %}<div class="card">{% call vazio('net', 'Nenhum ponto encontrado', 'Cadastre pontos de rede ou ajuste os filtros.') %}{% if admin %}<button class="btn gold" data-open="m-ponto" data-titulo="Novo ponto" data-sug='{{ {"codigo": sug._ponto}|tojson }}'>{{ ic('plus') }}Novo ponto</button>{% endif %}{% endcall %}</div>{% endif %}
+{% if admin %}{% include "_ponto_modal.html" %}{% endif %}
+{% endblock %}

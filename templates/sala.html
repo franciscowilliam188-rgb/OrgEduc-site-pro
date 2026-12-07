@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "_m.html" import ic, res, st, del, vazio with context %}
+{% block t %}{{ s.nome }}{% endblock %}
+{% block c %}
+<div class="ph"><div><a class="sm" href="{{ url_for('salas') }}">← Salas</a><h1>{{ s.nome }}</h1><p>{{ s.andar or 'Andar não informado' }}{% if s.responsavel %} · Responsável: {{ s.responsavel }}{% endif %}</p></div>
+ <div class="row">{% if admin %}{{ del(url_for('sala_excluir', i=s.id), 'Excluir a sala ' ~ s.nome ~ '?') }}{% endif %}<a class="btn" href="{{ url_for('topologia', sala=s.id) }}">{{ ic('topo') }}Topologia</a><a class="btn" href="{{ url_for('pontos', sala=s.id) }}">{{ ic('net') }}Ver pontos</a></div></div>
+{% if s.descricao %}<div class="card sec"><p style="margin:0">{{ s.descricao }}</p></div>{% endif %}
+<div class="kpis"><div class="card kpi"><span>Pontos</span><b>{{ pts|length }}</b></div><div class="card kpi k-ok"><span>PASS</span><b>{{ pts|selectattr('ultimo','equalto','PASS')|list|length }}</b></div><div class="card kpi k-bad"><span>FAIL</span><b>{{ pts|selectattr('ultimo','equalto','FAIL')|list|length }}</b></div><div class="card kpi k-cy"><span>Equipamentos</span><b>{{ eqs|length }}</b></div></div>
+{% if faixas %}<div class="card sec"><h2>VLAN e faixas de IP</h2><div class="row" style="margin-top:.7rem">{% for f in faixas %}<span class="chip gold">VLAN {{ f.vlan or '—' }} · {{ f.faixa_ip or '—' }}</span>{% endfor %}</div></div>{% endif %}
+<div class="g2">
+<div class="card"><h2 style="margin-bottom:.8rem">Pontos de rede</h2>{% if pts %}<div class="tw"><table class="t"><tr><th>Código</th><th>Local</th><th>PP → SW</th><th>Resultado</th></tr>{% for p in pts %}<tr><td><a href="{{ url_for('ponto', i=p.id) }}"><b>{{ p.codigo }}</b></a></td><td>{{ p.localizacao or '—' }}</td><td class="sm">{{ p.pp_nome or '—' }}{% if p.porta_pp %}:{{ p.porta_pp }}{% endif %} → {{ p.sw_nome or '—' }}{% if p.porta_sw %}:{{ p.porta_sw }}{% endif %}</td><td>{{ res(p.ultimo) }}</td></tr>{% endfor %}</table></div>{% else %}<p class="mut">Nenhum ponto nesta sala.</p>{% endif %}</div>
+<div class="card"><h2 style="margin-bottom:.8rem">Equipamentos</h2>{% if eqs %}<div class="tw"><table class="t"><tr><th>Nome</th><th>Tipo</th><th>Status</th></tr>{% for e in eqs %}<tr><td><b>{{ e.nome }}</b></td><td>{{ e.tipo }}</td><td>{{ st(e.status, cfg.status_equip) }}</td></tr>{% endfor %}</table></div>{% else %}<p class="mut">Nenhum equipamento nesta sala.</p>{% endif %}</div></div>
+{% endblock %}

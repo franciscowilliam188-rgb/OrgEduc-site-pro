@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% from "_m.html" import ic, res, vazio, abas_redes with context %}
+{% block t %}Redes · Etiquetas{% endblock %}
+{% block c %}
+<div class="ph"><div><div class="eyebrow">Redes</div><h1>Etiquetas</h1><p>Selecione os pontos, escolha o modelo e imprima. Conteúdo e tamanhos ficam em Configurações › Etiquetas.</p></div></div>
+{{ abas_redes('etiquetas') }}
+<form class="card bar" style="padding:.9rem"><div class="grow"><input name="q" value="{{ a.q }}" placeholder="Buscar ponto…"></div>
+ <select name="sala"><option value="">Todas as salas</option>{% for s in salas_l %}<option value="{{ s.id }}" {{ 'selected' if a.sala==s.id|string }}>{{ s.nome }}</option>{% endfor %}</select>
+ <select name="res"><option value="">Todo resultado</option><option value="PASS" {{ 'selected' if a.res=='PASS' }}>PASS</option><option value="FAIL" {{ 'selected' if a.res=='FAIL' }}>FAIL</option><option value="SEM" {{ 'selected' if a.res=='SEM' }}>Sem teste</option></select><button class="btn gold">Filtrar</button></form>
+{% if rows %}<form action="{{ url_for('etiquetas_imprimir') }}" target="_blank">
+<div class="card" style="padding:0"><div class="tw"><table class="t"><tr><th><input type="checkbox" id="todos"></th><th>Código</th><th>Sala</th><th>Local</th><th>Patch panel</th><th>Switch</th><th>Resultado</th></tr>
+{% for p in rows %}<tr><td><input type="checkbox" name="id" value="{{ p.id }}"></td><td><b>{{ p.codigo }}</b></td><td>{{ p.sala }}</td><td>{{ p.localizacao or '—' }}</td><td>{{ p.pp_nome or '—' }}{% if p.porta_pp %}:{{ p.porta_pp }}{% endif %}</td><td>{{ p.sw_nome or '—' }}{% if p.porta_sw %}:{{ p.porta_sw }}{% endif %}</td><td>{{ res(p.ultimo) }}</td></tr>{% endfor %}</table></div></div>
+<div class="card sel row"><b><span id="qtd">0</span> selecionado(s)</b><span class="sp"></span><select name="m" style="width:auto">{% for m in cfg.eti_modelos %}<option value="{{ loop.index0 }}" {{ 'selected' if loop.index0==cfg.eti_modelo }}>{{ m.nome }}</option>{% endfor %}</select><button class="btn gold">{{ ic('print') }}Gerar etiquetas</button></div></form>
+{% else %}<div class="card">{% call vazio('tag', 'Nenhum ponto para etiquetar', 'Cadastre pontos em Redes › Pontos.') %}{% endcall %}</div>{% endif %}
+{% endblock %}

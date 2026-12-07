@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_m.html" import ic, vazio, modal with context %}
+{% block t %}Salas{% endblock %}
+{% block c %}
+<div class="ph"><div><div class="eyebrow">Infraestrutura</div><h1>Salas</h1><p>{{ total }} {{ 'sala cadastrada' if total==1 else 'salas cadastradas' }}. Cada sala agrupa seus pontos de rede e equipamentos.</p></div>
+ {% if admin %}<button class="btn gold" data-open="m-sala" data-titulo="Nova sala" data-sug='{{ {"nome": sug._sala}|tojson }}'>{{ ic('plus') }}Nova sala</button>{% endif %}</div>
+<form class="bar"><div class="grow"><input name="q" value="{{ qs }}" placeholder="Buscar sala por nome, andar ou responsável…"></div>
+ <select name="o" onchange="this.form.submit()"><option value="az" {{ 'selected' if o=='az' }}>A → Z</option><option value="za" {{ 'selected' if o=='za' }}>Z → A</option><option value="recente" {{ 'selected' if o=='recente' }}>Mais recentes</option></select><button class="btn">Filtrar</button></form>
+{% if rows %}<div class="grid">{% for s in rows %}
+ <div class="card hov sala" onclick="if(!event.target.closest('button,form,a'))location.href='{{ url_for('sala', i=s.id) }}'">
+  <div class="row"><span class="ico">{{ ic('home') }}</span><div class="sp"><h3>{{ s.nome }}</h3><span class="sm mut">{{ s.andar or 'Andar não informado' }}{% if s.responsavel %} · {{ s.responsavel }}{% endif %}</span></div>
+   {% if admin %}<button class="btn sm ic" data-open="m-sala" data-titulo="Editar sala" data-row='{{ s|tojson }}' title="Editar">{{ ic('edit') }}</button>{% endif %}</div>
+  {% if s.descricao %}<p class="mut sm" style="margin:0">{{ s.descricao }}</p>{% endif %}
+  <div class="meta"><span>{{ s.n_pontos }} {{ 'ponto' if s.n_pontos==1 else 'pontos' }}</span><span>{{ s.n_equip }} {{ 'equipamento' if s.n_equip==1 else 'equipamentos' }}</span></div>
+  <div class="pr" title="Aprovados / reprovados / sem teste">{% set t = s.n_pontos or 1 %}<i class="a" style="width:{{ 100*s.n_pass/t }}%"></i><i class="b" style="width:{{ 100*s.n_fail/t }}%"></i><i class="c" style="width:{{ 100*s.n_sem/t }}%"></i></div>
+  <div class="row"><span class="chip ok">{{ s.n_pass }} PASS</span><span class="chip bad">{{ s.n_fail }} FAIL</span><span class="chip">{{ s.n_sem }} sem teste</span></div>
+ </div>{% endfor %}</div>
+{% else %}<div class="card">{% call vazio('home', 'Nenhuma sala encontrada', 'Cadastre a primeira sala para começar a organizar a rede.') %}{% if admin and not qs %}<button class="btn gold" data-open="m-sala" data-titulo="Nova sala" data-sug='{{ {"nome": sug._sala}|tojson }}'>{{ ic('plus') }}Nova sala</button>{% endif %}{% endcall %}</div>{% endif %}
+{% if admin %}{% call modal('m-sala', 'Nova sala', url_for('sala_salvar')) %}<div class="fg"><div><label class="f">Nome *</label><input name="nome" required></div><div><label class="f">Andar / bloco</label><input name="andar"></div><div class="wf"><label class="f">Responsável</label><input name="responsavel"></div><div class="wf"><label class="f">Descrição</label><textarea name="descricao" rows="3"></textarea></div></div>{% endcall %}{% endif %}
+{% endblock %}

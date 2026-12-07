@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% from "_m.html" import ic, res with context %}
+{% block t %}Início{% endblock %}
+{% block c %}
+{% set T = tot.pontos or 1 %}{% set a = 100*tot.ok/T %}{% set b = a + 100*tot.fail/T %}
+<section class="hero2"><div class="shine"></div><div><div class="eyebrow">{{ 'Bom dia' if hora < 12 else ('Boa tarde' if hora < 18 else 'Boa noite') }}</div><h1>Olá, <span class="gold-t">{{ eu.nome.split()[0] }}</span></h1>
+ <p>{{ cfg.instituicao or 'Sua instituição' }} · {{ tot.pontos }} ponto(s) em {{ tot.salas }} sala(s). {% if tot.fail %}<b style="color:var(--bad)">{{ tot.fail }} reprovado(s) precisam de atenção.</b>{% elif tot.pontos %}Tudo certo com os testes.{% else %}Comece cadastrando uma sala.{% endif %}</p></div>
+ {% if admin %}<div class="row"><a class="btn gold" href="{{ url_for('pontos') }}">{{ ic('plus') }}Novo ponto</a><a class="btn" href="{{ url_for('testes', novo='') }}">{{ ic('beaker') }}Registrar teste</a></div>{% endif %}</section>
+<div class="tiles">
+ <a class="tile" href="{{ url_for('salas') }}"><i style="--c:var(--g2)">{{ ic('grid') }}</i><b>{{ tot.salas }}</b><span>Salas</span></a>
+ <a class="tile" href="{{ url_for('pontos') }}"><i style="--c:var(--cy)">{{ ic('net') }}</i><b>{{ tot.pontos }}</b><span>Pontos de rede</span></a>
+ <a class="tile" href="{{ url_for('equipamentos') }}"><i style="--c:var(--vi)">{{ ic('server') }}</i><b>{{ tot.eq }}</b><span>Equipamentos</span></a>
+ <a class="tile" href="{{ url_for('pontos', res='PASS') }}"><i style="--c:var(--ok)">{{ ic('check') }}</i><b>{{ tot.ok }}</b><span>Aprovados</span></a>
+ <a class="tile" href="{{ url_for('pontos', res='FAIL') }}"><i style="--c:var(--bad)">{{ ic('warn') }}</i><b>{{ tot.fail }}</b><span>Reprovados</span></a>
+ <a class="tile" href="{{ url_for('pontos', res='SEM') }}"><i style="--c:var(--or)">{{ ic('beaker') }}</i><b>{{ tot.sem }}</b><span>Sem teste</span></a></div>
+<div class="g2">
+ <div class="card"><h2 style="margin-bottom:1rem">Certificação da rede</h2>{% if tot.pontos %}<div class="row" style="gap:2rem"><div class="donut" style="background:conic-gradient(var(--ok) 0 {{ a }}%,var(--bad) {{ a }}% {{ b }}%,var(--ln) {{ b }}% 100%)"><div><b>{{ (100*tot.ok/T)|round|int }}%</b><span class="sm mut">aprovados</span></div></div>
+  <div class="leg"><span style="--c:var(--ok)">{{ tot.ok }} PASS</span><span style="--c:var(--bad)">{{ tot.fail }} FAIL</span><span style="--c:var(--ln)">{{ tot.sem }} sem teste</span><span style="--c:var(--vi)">{{ tot.nc }} não conectados</span></div></div>{% else %}<p class="mut">Cadastre pontos para acompanhar a certificação.</p>{% endif %}</div>
+ <div class="card"><h2 style="margin-bottom:.8rem">Últimos testes</h2>{% if rec %}<table class="t">{% for t in rec %}<tr><td><a href="{{ url_for('ponto', i=t.ponto_id) }}"><b>{{ t.codigo }}</b></a><br><span class="mut sm">{{ t.sala }}</span></td><td class="mut sm">{{ t.criado_em|dt }}</td><td>{{ res(t.resultado) }}</td></tr>{% endfor %}</table>{% else %}<p class="mut">Nenhum teste ainda.</p>{% endif %}</div>
+ <div class="card"><h2 style="margin-bottom:.8rem">Equipamentos por tipo</h2>{% set mx = (por_tipo[0][1] if por_tipo else 1) %}{% for t, n in por_tipo %}<div class="hbar"><span>{{ t }}</span><div class="tr"><i style="width:{{ 100*n/mx }}%;background:var(--vi)"></i></div><b>{{ n }}</b></div>{% else %}<p class="mut">Sem equipamentos.</p>{% endfor %}</div>
+ <div class="card"><h2 style="margin-bottom:.8rem">Precisa de atenção</h2>{% set ns = notifs() %}{% for n in ns[:6] %}<a class="row" href="{{ n.u }}" style="padding:.45rem 0;color:var(--tx)"><span class="chip {{ n.nv }}">{{ n.t }}</span><span class="sm mut">{{ n.d }}</span></a>{% else %}<p class="mut">Nada pendente.</p>{% endfor %}</div>
+</div>
+{% endblock %}
